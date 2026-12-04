@@ -230,7 +230,6 @@ public class MainActivity extends Activity {
             // UPI app not installed
         }
         return true;
-        }
                 
     }
 }

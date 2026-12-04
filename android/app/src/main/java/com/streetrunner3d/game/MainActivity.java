@@ -198,6 +198,7 @@ public class MainActivity extends Activity {
             gameView = null;
         }
         super.onDestroy();
+    }
         private class PayClient extends WebViewClient {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -229,6 +230,7 @@ public class MainActivity extends Activity {
             // UPI app not installed
         }
         return true;
+        }
                 
     }
 }

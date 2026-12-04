@@ -11,6 +11,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Message;
+import android.view.ViewGroup;
+import android.webkit.WebResourceRequest;
 
 import com.google.android.gms.ads.AdError;
 import com.google.android.gms.ads.AdRequest;
@@ -126,8 +131,33 @@ public class MainActivity extends Activity {
         settings.setSupportZoom(false);
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
-        gameView.setWebChromeClient(new WebChromeClient());
-        gameView.setWebViewClient(new WebViewClient());
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settimgs.setSupportMultipleWindows(true);
+        gameView.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                final WebView popup = new WebView(MainActivity.this);
+                WebSettings ps = popup.getSettings();
+                ps.setJavaScriptEnabled(true);
+                ps.setDomStorageEnabled(true);
+                popup.setWebViewClient(new PayClient());
+                popup.setWebChromeClient(new WebChromeClient() {
+                    @Override
+                    public void onCloseWindow(WebView w) {
+                        ViewGroup parent = (ViewGroup) w.getParent();
+                        if (parent != null) parent.removeView(w);
+                        w.destroy();
+                    }
+                });
+                addContentView(popup, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+                WebView.WebViewTransport t = (WebView.WebViewTransport) resultMsg.obj;
+                t.setWebView(popup);
+                resultMsg.sendToTarget();
+                return true;
+            }
+        });
+        gameView.setWebViewCliet(new PayClient());
         gameView.addJavascriptInterface(new AdBridge(), "AndroidAds");
         setContentView(gameView);
         applyImmersiveMode();
@@ -168,5 +198,37 @@ public class MainActivity extends Activity {
             gameView = null;
         }
         super.onDestroy();
+        private class PayClient extends WebViewClient {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleUrl(request.getUrl().toString());
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrl(url);
+            }
+        }
+        private boolean handleUrl(String url) {
+            if (url == null) return false;
+        String u = url.toLowerCase();
+        if (u.startsWith("http://") || u.startsWith("https://") || u.startsWith("file:") || u.startsWith("about:") || u.startsWith("data:") || u.startsWith("javascript:")) {
+            return false;
+        }
+        try {
+            Intent i;
+            if (u.startsWith("intent:")) {
+                i = Internet.parseUri(url, Internet.URI_INTENT_SCHEME);
+                i.addCategory(Intent.CATEGORY_BROWSABLE);
+                i.setComponent(null);
+                i.setSelector(null);
+            } else {
+                i = new Intent(Intnet.ACTION_VIEW, Uri.parse(url));
+            }
+            startActivity(i);
+        } catch (Exception e) {
+            // UPI app not installed
+        }
+        return true;
+                
     }
 }

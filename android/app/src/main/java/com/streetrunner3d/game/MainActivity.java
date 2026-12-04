@@ -132,7 +132,7 @@ public class MainActivity extends Activity {
         settings.setBuiltInZoomControls(false);
         settings.setDisplayZoomControls(false);
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
-        settimgs.setSupportMultipleWindows(true);
+        settings.setSupportMultipleWindows(true);
         gameView.setWebChromeClient(new WebChromeClient() {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
@@ -157,7 +157,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        gameView.setWebViewCliet(new PayClient());
+        gameView.setWebViewClient(new PayClient());
         gameView.addJavascriptInterface(new AdBridge(), "AndroidAds");
         setContentView(gameView);
         applyImmersiveMode();
@@ -218,12 +218,12 @@ public class MainActivity extends Activity {
         try {
             Intent i;
             if (u.startsWith("intent:")) {
-                i = Internet.parseUri(url, Internet.URI_INTENT_SCHEME);
+                i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
                 i.addCategory(Intent.CATEGORY_BROWSABLE);
                 i.setComponent(null);
                 i.setSelector(null);
             } else {
-                i = new Intent(Intnet.ACTION_VIEW, Uri.parse(url));
+                i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             }
             startActivity(i);
         } catch (Exception e) {

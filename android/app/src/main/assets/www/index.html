@@ -2093,5 +2093,6 @@ let last=performance.now();
 function frame(now){const raw=Math.min(.066,(now-last)/1000);last=now;try{if(!paused){const n=Math.max(1,Math.ceil(raw/(1/60)-1e-4)),h=raw/n;for(let i=0;i<n;i++)update(h);}speedFxDraw();if(human&&human.gx)for(const f of human.gx)f(now/1000);renderer.render(scene,camera);}catch(e){console.error(e);}requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 </script>
+  <script src="store.js"></script>
 </body>
 </html>

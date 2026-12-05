@@ -58,6 +58,7 @@
         name: 'Street Runner 3D',
         description: p.n,
         theme: { color: '#ffd23f' },
+        webview_intent: !!window.AndroidAds,
         handler: function (r) { grant(p, r.razorpay_payment_id); },
         modal: { ondismiss: function () { toast('Payment cancelled'); } }
       });
